@@ -102,7 +102,8 @@ export class SchedulerService {
               app['stateLog'] ?? [],
               app['finishedTime'],
               app['applicationState'],
-              []
+              [],
+              { usedResource: app['usedResource'], pendingResource: app['pendingResource'] }
             );
             appInfo.setLastStateChangeTime();
 
@@ -132,7 +133,8 @@ export class SchedulerService {
                     alloc['queueName'],
                     alloc['nodeId'],
                     alloc['applicationId'],
-                    alloc['partition']
+                    alloc['partition'],
+                    { resource: alloc['resource'] }
                   )
                 );
               });
@@ -207,7 +209,14 @@ export class SchedulerService {
               this.formatResource(node['available'] as SchedulerResourceInfo),
               this.formatPercent(node['utilized'] as SchedulerResourceInfo),
               [],
-              node['attributes']
+              node['attributes'],
+              {
+                capacity: node['capacity'],
+                allocated: node['allocated'],
+                occupied: node['occupied'],
+                available: node['available'],
+                utilized: node['utilized'],
+              }
             );
 
             const ykAllocations = node['allocations'];
@@ -236,7 +245,8 @@ export class SchedulerService {
                     alloc['queueName'],
                     alloc['nodeId'],
                     alloc['applicationId'],
-                    alloc['partition']
+                    alloc['partition'],
+                    { resource: alloc['resource'] }
                   )
                 );
               });
@@ -266,7 +276,8 @@ export class SchedulerService {
                     'n/a',
                     alloc['nodeId'],
                     'n/a',
-                    alloc['partition']
+                    alloc['partition'],
+                    { resource: alloc['resource'] }
                   )
                 );
               });

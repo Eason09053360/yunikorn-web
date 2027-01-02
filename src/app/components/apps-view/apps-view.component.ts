@@ -81,6 +81,8 @@ export class AppsViewComponent implements OnInit {
     this.allocDataSource.paginator = this.allocPaginator;
     this.appDataSource.sort = this.appSort;
     this.allocDataSource.sort = this.allocSort;
+    CommonUtil.sortResourcesByMemory(this.appDataSource);
+    CommonUtil.sortResourcesByMemory(this.allocDataSource);
     this.appSort.sort({ id: 'submissionTime', start: 'desc', disableClear: false });
 
     this.appColumnDef = [

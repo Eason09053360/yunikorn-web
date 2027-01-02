@@ -27,3 +27,8 @@ export interface SchedulerResourceInfo {
   vcore: number;
   [key: string]: number;
 }
+
+// Raw scheduler values of formatted resource fields, keyed by field name, used for sorting.
+export interface RawResources {
+  [key: string]: SchedulerResourceInfo | undefined;
+}

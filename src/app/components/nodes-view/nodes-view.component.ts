@@ -69,6 +69,8 @@ export class NodesViewComponent implements OnInit {
     this.allocDataSource.paginator = this.allocPaginator;
     this.nodeDataSource.sort = this.nodeSort;
     this.allocDataSource.sort = this.allocSort;
+    CommonUtil.sortResourcesByMemory(this.nodeDataSource);
+    CommonUtil.sortResourcesByMemory(this.allocDataSource);
 
     this.nodeColumnDef = [
       { colId: 'nodeId', colName: 'Node ID' },
@@ -288,8 +290,10 @@ export class NodesViewComponent implements OnInit {
     data: NodeInfo,
     filter: string
   ): boolean => {
-    // a deep copy of the NodeInfo with formatted attributes for filtering
-    const deepCopy = JSON.parse(JSON.stringify(data));
+    // a deep copy of the NodeInfo with formatted attributes for filtering, without the raw resources used for sorting
+    const deepCopy = JSON.parse(
+      JSON.stringify(data, (key, value) => (key === 'rawResources' ? undefined : value))
+    );
     Object.entries(deepCopy.attributes).forEach((entry) => {
       const [key, value] = entry;
       deepCopy.attributes[key] = `${key}:${value}`;

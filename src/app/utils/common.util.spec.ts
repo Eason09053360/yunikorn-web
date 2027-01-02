@@ -16,6 +16,9 @@
  * limitations under the License.
  */
 
+import { MatSort, SortDirection } from '@angular/material/sort';
+import { MatTableDataSource } from '@angular/material/table';
+import { RawResources, SchedulerResourceInfo } from '@app/models/resource-info.model';
 import { CommonUtil } from './common.util';
 
 describe('CommonUtil', () => {
@@ -177,6 +180,52 @@ describe('CommonUtil', () => {
 
     it('should handle "n/a" values correctly', () => {
       expect(CommonUtil.queueResourceColumnFormatter('n/a')).toBe('n/a');
+    });
+  });
+
+  describe('sortResourcesByMemory', () => {
+    interface Row {
+      name: string;
+      usedResource: string;
+      rawResources: RawResources;
+    }
+    const row = (
+      name: string,
+      usedResource: string,
+      resource?: { [key: string]: number }
+    ): Row => ({
+      name,
+      usedResource,
+      rawResources: { usedResource: resource as SchedulerResourceInfo | undefined },
+    });
+    const rows = [
+      row('a', 'Memory: 47.68 MiB, CPU: 100m', { memory: 50000000, vcore: 100 }),
+      row('b', 'n/a'),
+      row('c', 'Memory: 1.5 GiB, CPU: 100m', { memory: 1610612736, vcore: 100 }),
+      row('d', 'Memory: 143.05 MiB, CPU: 100m', { memory: 150000000, vcore: 100 }),
+      row('e', 'CPU: 100m, pods: 1', { vcore: 100, pods: 1 }),
+      row('f', 'n/a', {}),
+    ];
+    const sortNames = (active: string, direction: SortDirection): string[] => {
+      const dataSource = new MatTableDataSource<Row>();
+      const sort = new MatSort();
+      sort.active = active;
+      sort.direction = direction;
+      dataSource.sort = sort;
+      CommonUtil.sortResourcesByMemory(dataSource);
+      return dataSource.sortData(rows.slice(), sort).map((r) => r.name);
+    };
+
+    it('should sort ascending on memory with empty resources last', () => {
+      expect(sortNames('usedResource', 'asc')).toEqual(['e', 'a', 'd', 'c', 'b', 'f']);
+    });
+
+    it('should sort descending on memory with empty resources last', () => {
+      expect(sortNames('usedResource', 'desc')).toEqual(['c', 'd', 'a', 'e', 'b', 'f']);
+    });
+
+    it('should keep the default sort for other columns', () => {
+      expect(sortNames('name', 'desc')).toEqual(['f', 'e', 'd', 'c', 'b', 'a']);
     });
   });
 });

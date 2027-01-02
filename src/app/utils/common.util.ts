@@ -16,6 +16,8 @@
  * limitations under the License.
  */
 
+import { MatTableDataSource } from '@angular/material/table';
+import { RawResources } from '@app/models/resource-info.model';
 import { NOT_AVAILABLE } from '@app/utils/constants';
 import moment from 'moment';
 
@@ -148,6 +150,24 @@ export class CommonUtil {
       return moment(millisecs).format('YYYY/MM/DD HH:mm:ss');
     }
     return NOT_AVAILABLE;
+  }
+
+  // Sort the resource columns on the raw memory value instead of the formatted string.
+  // A missing memory key counts as 0; empty resources, shown as n/a, go last in both directions.
+  static sortResourcesByMemory<T extends { rawResources: RawResources }>(
+    dataSource: MatTableDataSource<T>
+  ) {
+    const defaultAccessor = dataSource.sortingDataAccessor;
+    dataSource.sortingDataAccessor = (data: T, sortHeaderId: string): string | number => {
+      if (!(sortHeaderId in data.rawResources)) {
+        return defaultAccessor(data, sortHeaderId);
+      }
+      const resource = data.rawResources[sortHeaderId];
+      if (!resource || CommonUtil.isEmpty(resource)) {
+        return dataSource.sort?.direction === 'desc' ? -Infinity : Infinity;
+      }
+      return resource.memory ?? 0;
+    };
   }
 
   static resourcesCompareFn(a: string, b: string): number {

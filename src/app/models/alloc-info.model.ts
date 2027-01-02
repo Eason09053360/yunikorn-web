@@ -16,6 +16,8 @@
  * limitations under the License.
  */
 
+import { RawResources } from './resource-info.model';
+
 export class AllocationInfo {
   constructor(
     public displayName: string,
@@ -26,6 +28,7 @@ export class AllocationInfo {
     public queueName: string,
     public nodeId: string,
     public applicationId: string,
-    public partition: string
+    public partition: string,
+    public rawResources: RawResources = {}
   ) {}
 }

@@ -19,6 +19,7 @@
 import { NOT_AVAILABLE } from '@app/utils/constants';
 import moment from 'moment';
 import { AllocationInfo } from './alloc-info.model';
+import { RawResources } from './resource-info.model';
 
 export class AppInfo {
   isSelected = false;
@@ -33,7 +34,8 @@ export class AppInfo {
     public stateLog: Array<StateLog> = [], // Default to empty array
     public lastStateChangeTime: null | number,
     public applicationState: string,
-    public allocations: AllocationInfo[] | null
+    public allocations: AllocationInfo[] | null,
+    public rawResources: RawResources = {}
   ) {
     // Ensure stateLog is always an array
     if (!Array.isArray(this.stateLog)) {

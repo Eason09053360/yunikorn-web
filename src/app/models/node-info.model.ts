@@ -17,6 +17,7 @@
  */
 
 import { AllocationInfo } from './alloc-info.model';
+import { RawResources } from './resource-info.model';
 
 export class NodeInfo {
   isSelected = false;
@@ -31,7 +32,8 @@ export class NodeInfo {
     public available: string,
     public utilized: string,
     public allocations: AllocationInfo[] | null,
-    public attributes: Attributes
+    public attributes: Attributes,
+    public rawResources: RawResources = {}
   ) {}
 
   setAllocations(allocs: AllocationInfo[]) {
